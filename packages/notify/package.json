@@ -12,5 +12,10 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@seller-pulse/core": "workspace:*",
+    "@seller-pulse/observability": "workspace:*",
+    "zod": "4.6.7"
   }
 }

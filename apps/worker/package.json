@@ -13,6 +13,7 @@
     "@seller-pulse/db": "workspace:*",
     "@seller-pulse/llm": "workspace:*",
     "@seller-pulse/naver": "workspace:*",
+    "@seller-pulse/notify": "workspace:*",
     "@seller-pulse/observability": "workspace:*",
     "@seller-pulse/secrets": "workspace:*"
   },

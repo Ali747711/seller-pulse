@@ -26,10 +26,12 @@ import {
 } from "@seller-pulse/db";
 import { NaverPlatformClient } from "@seller-pulse/naver";
 import { VertexGeminiClient, type ReplyDrafter } from "@seller-pulse/llm";
+import type { NotificationSender } from "@seller-pulse/notify";
 import { createLogger, hashTenantId, type Logger } from "@seller-pulse/observability";
 import { GcpSecretManagerStore, type SecretStore } from "@seller-pulse/secrets";
 import type { Pool } from "pg";
 import { draftNewInquiriesForTenant } from "./drafting.js";
+import { buildDefaultNotificationSender, notifyPendingDraftsForTenant } from "./notify-pending.js";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const SEVEN_DAYS_MS = 7 * ONE_DAY_MS;
@@ -40,6 +42,8 @@ export interface SyncDependencies {
   secretStore: SecretStore;
   clients: Record<Platform, PlatformClient>;
   drafter?: ReplyDrafter;
+  notifier?: NotificationSender;
+  appBaseUrl?: string;
   logger?: Logger;
   now?: () => Date;
   concurrency?: number;
@@ -222,6 +226,7 @@ export async function runSync(deps?: SyncDependencies): Promise<SyncSummary> {
     !deps && process.env["GCP_PROJECT"] && process.env["VERTEX_ENABLED"] !== "false"
       ? new VertexGeminiClient({ logger })
       : undefined;
+  const defaultNotifier = !deps ? buildDefaultNotificationSender(logger) : undefined;
   const resolvedDeps: SyncDependencies = deps ?? {
     pool,
     secretStore: new GcpSecretManagerStore(),
@@ -230,6 +235,7 @@ export async function runSync(deps?: SyncDependencies): Promise<SyncSummary> {
       coupang: new CoupangPlatformClient({ logger }),
     },
     drafter: defaultDrafter,
+    notifier: defaultNotifier,
     logger,
   };
 
@@ -285,6 +291,16 @@ export async function runSync(deps?: SyncDependencies): Promise<SyncSummary> {
               pool,
               tenantId: tenant.id,
               drafter: resolvedDeps.drafter,
+              logger,
+              now: resolvedDeps.now ? resolvedDeps.now() : undefined,
+            });
+          }
+          if (resolvedDeps.notifier) {
+            await notifyPendingDraftsForTenant({
+              pool,
+              tenantId: tenant.id,
+              sender: resolvedDeps.notifier,
+              appBaseUrl: resolvedDeps.appBaseUrl,
               logger,
               now: resolvedDeps.now ? resolvedDeps.now() : undefined,
             });
