@@ -10,6 +10,12 @@
   "dependencies": {
     "@seller-pulse/core": "workspace:*",
     "@seller-pulse/db": "workspace:*",
+    "@seller-pulse/naver": "workspace:*",
     "@seller-pulse/observability": "workspace:*"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.2",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1"
   }
 }
