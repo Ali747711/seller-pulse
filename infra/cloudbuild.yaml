@@ -1,0 +1,34 @@
+substitutions:
+  _REGION: asia-northeast3
+  _REPO: sp-images
+options:
+  logging: CLOUD_LOGGING_ONLY
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/sp:$SHORT_SHA", "."]
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: ["push", "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/sp:$SHORT_SHA"]
+  - id: migrate
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        gcloud run jobs update sp-migrate --region=${_REGION} \
+          --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/sp:$SHORT_SHA
+        gcloud run jobs execute sp-migrate --region=${_REGION} --wait
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        IMG=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/sp:$SHORT_SHA
+        gcloud run deploy sp-api --region=${_REGION} --image=$IMG
+        for J in sp-sync sp-digest sp-housekeeping; do
+          gcloud run jobs update $J --region=${_REGION} --image=$IMG
+        done
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/sp:$SHORT_SHA
