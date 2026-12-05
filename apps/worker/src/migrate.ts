@@ -1,25 +1,33 @@
 import { randomUUID } from "node:crypto";
+import { pathToFileURL } from "node:url";
+import { runMigrations } from "@seller-pulse/db";
 import { createLogger } from "@seller-pulse/observability";
 
-async function main(): Promise<void> {
+export async function runMigrate(): Promise<void> {
   const logger = createLogger({ service: "sp-migrate" });
   const runId = randomUUID();
   const startedAt = Date.now();
 
-  // Day 2 will implement SQL migration runner using packages/db/migrations.
+  const { applied } = await runMigrations();
   logger.info(
     {
       job: "sp-migrate",
       run_id: runId,
       duration_ms: Date.now() - startedAt,
       status: "ok",
+      applied_count: applied.length,
     },
-    "no migrations pending",
+    applied.length === 0 ? "no migrations pending" : `applied ${applied.length} migrations`,
   );
 }
 
-main().catch((err: unknown) => {
-  const logger = createLogger({ service: "sp-migrate" });
-  logger.fatal({ job: "sp-migrate", err, status: "failed" }, "sp-migrate failed");
-  process.exit(1);
-});
+const isEntrypoint =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isEntrypoint) {
+  runMigrate().catch((err: unknown) => {
+    const logger = createLogger({ service: "sp-migrate" });
+    logger.fatal({ job: "sp-migrate", err, status: "failed" }, "sp-migrate failed");
+    process.exit(1);
+  });
+}

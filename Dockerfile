@@ -48,6 +48,7 @@ COPY --from=build /app/apps/worker/dist ./apps/worker/dist
 COPY --from=build /app/packages/core/dist ./packages/core/dist
 COPY --from=build /app/packages/observability/dist ./packages/observability/dist
 COPY --from=build /app/packages/db/dist ./packages/db/dist
+COPY --from=build /app/packages/db/migrations ./packages/db/migrations
 COPY --from=build /app/packages/naver/dist ./packages/naver/dist
 COPY --from=build /app/packages/coupang/dist ./packages/coupang/dist
 COPY --from=build /app/packages/llm/dist ./packages/llm/dist
