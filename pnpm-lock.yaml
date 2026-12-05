@@ -75,6 +75,9 @@ importers:
       '@seller-pulse/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@seller-pulse/llm':
+        specifier: workspace:*
+        version: link:../../packages/llm
       '@seller-pulse/naver':
         specifier: workspace:*
         version: link:../../packages/naver
@@ -138,7 +141,20 @@ importers:
         specifier: 8.23.1
         version: 8.23.1
 
-  packages/llm: {}
+  packages/llm:
+    dependencies:
+      '@seller-pulse/core':
+        specifier: workspace:*
+        version: link:../core
+      '@seller-pulse/observability':
+        specifier: workspace:*
+        version: link:../observability
+      google-auth-library:
+        specifier: 11.3.4
+        version: 11.3.4
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/naver:
     dependencies:

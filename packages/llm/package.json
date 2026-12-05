@@ -12,5 +12,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@seller-pulse/core": "workspace:*",
+    "@seller-pulse/observability": "workspace:*",
+    "google-auth-library": "11.3.4",
+    "zod": "4.6.7"
   }
 }
