@@ -186,19 +186,21 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with: { node-version: lts/*, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm audit --prod
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
 ```
 
-Pin action versions to the current majors when you create the file and check each one's README. `[UNVERIFIED]` that `v4` and `v2` are still the latest majors.
+Action versions verified against latest GitHub releases on 2026-12-06 (`v7`, `v6`, `v7`, `v3`). `fetch-depth: 0` is required so `gitleaks-action` can diff commit ranges.
 
 ### 4.2 `infra/cloudbuild.yaml`
 
