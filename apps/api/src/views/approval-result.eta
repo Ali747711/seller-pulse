@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= it.serviceName %> - <%= it.title %></title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; padding:24px 16px; background:#f6f7f9; color:#111827; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; line-height:1.6; }
+    .card { max-width:520px; margin:24px auto; background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:20px; }
+    .ok { border-top:4px solid #16a34a; }
+    .warn { border-top:4px solid #d97706; }
+    .err { border-top:4px solid #dc2626; }
+    h1 { font-size:19px; margin:0 0 8px; }
+    p { margin:0; color:#374151; font-size:15px; }
+  </style>
+</head>
+<body>
+  <main class="card <%= it.tone %>">
+    <h1><%= it.title %></h1>
+    <p><%= it.message %></p>
+  </main>
+</body>
+</html>

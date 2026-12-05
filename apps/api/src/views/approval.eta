@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= it.serviceName %> - <%= it.labels.pageTitle %></title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --pri:#1d4ed8; --danger:#b91c1c; --danger-bg:#fef2f2; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; line-height:1.5; }
+    .wrap { max-width:640px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
+    .head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:12px; font-weight:600; background:#eff6ff; color:#1e40af; }
+    h1 { font-size:18px; margin:0; }
+    h2 { font-size:14px; color:var(--muted); margin:0 0 8px; }
+    .meta { font-size:13px; color:var(--muted); margin-bottom:8px; }
+    .q { white-space:pre-wrap; background:#f9fafb; border-radius:8px; padding:12px; margin:0; font-size:15px; }
+    .banner-err { background:var(--danger-bg); border:1px solid #fecaca; color:var(--danger); border-radius:10px; padding:12px; margin-bottom:12px; font-size:14px; }
+    .flags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .flag { background:#fee2e2; color:var(--danger); font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; }
+    textarea { width:100%; min-height:150px; padding:12px; border:1px solid #d1d5db; border-radius:8px; font:inherit; font-size:15px; resize:vertical; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    button { flex:1 1 140px; padding:12px 16px; border:0; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; }
+    .btn-pri { background:var(--pri); color:#fff; }
+    .btn-sec { background:#e5e7eb; color:var(--ink); flex:0 1 100px; }
+    .foot { font-size:12px; color:var(--muted); text-align:center; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="card">
+      <div class="head">
+        <h1><%= it.tenantName %></h1>
+        <span class="badge"><%= it.platformLabel %> · <%= it.kindLabel %></span>
+      </div>
+      <div class="meta"><%= it.productName %> · <%= it.askedAtKst %></div>
+    </div>
+
+    <% if (it.riskFlagLabels.length > 0) { %>
+    <section class="banner-err" role="alert">
+      <strong><%= it.labels.riskBannerTitle %></strong>
+      <div><%= it.labels.riskBannerBody %></div>
+      <div class="flags">
+        <% it.riskFlagLabels.forEach(function(flag) { %>
+          <span class="flag"><%= flag %></span>
+        <% }); %>
+      </div>
+    </section>
+    <% } %>
+
+    <% if (it.validationError) { %>
+    <section class="banner-err" role="alert">
+      <%= it.validationError %>
+    </section>
+    <% } %>
+
+    <section class="card">
+      <h2><%= it.labels.sectionQuestion %></h2>
+      <p class="q"><%= it.bodyText %></p>
+    </section>
+
+    <% if (it.orderContext) { %>
+    <section class="card">
+      <h2><%= it.labels.sectionOrder %></h2>
+      <div class="meta">
+        <% if (it.platformOrderId) { %>
+          <%= it.labels.orderNumberLabel %>: <strong><%= it.platformOrderId %></strong><br />
+        <% } %>
+        <%= it.labels.orderStatusLabel %>: <strong><%= it.orderContext.status %></strong>
+        <% if (it.orderContext.trackingNo) { %>
+          <br /><%= it.labels.trackingLabel %>: <%= it.orderContext.trackingCompany || '' %> <%= it.orderContext.trackingNo %>
+        <% } %>
+      </div>
+    </section>
+    <% } %>
+
+    <form class="card" method="post">
+      <h2><%= it.labels.sectionDraft %></h2>
+      <div class="meta"><%= it.labels.draftHint %></div>
+      <textarea name="replyText" required><%= it.draftText %></textarea>
+      <div class="actions">
+        <button class="btn-pri" type="submit" formaction="/a/<%= it.token %>/approve">
+          <%= it.riskFlagLabels.length > 0 ? it.labels.btnEditApprove : it.labels.btnApprove %>
+        </button>
+        <button class="btn-sec" type="submit" formaction="/a/<%= it.token %>/reject" formnovalidate>
+          <%= it.labels.btnReject %>
+        </button>
+      </div>
+      <p class="foot"><%= it.labels.footerNotice %></p>
+    </form>
+  </main>
+</body>
+</html>

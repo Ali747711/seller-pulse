@@ -3,6 +3,7 @@ import {
   TimeoutError,
   ValidationError,
   type ChannelCredentials,
+  type CheckInquiryAnsweredParams,
   type ListInquiriesResult,
   type ListOrdersResult,
   type PlatformClient,
@@ -24,6 +25,7 @@ import { fetchNaverCustomerInquiries } from "./inquiries.js";
 import { fetchNaverChangedOrders } from "./orders.js";
 import { fetchNaverProductQnas } from "./qna.js";
 import { NaverRateLimiter } from "./rate-limiter.js";
+import { checkNaverInquiryAnswered, sendNaverReply } from "./replies.js";
 
 const NaverSecretPayloadSchema = z.object({
   client_id: z.string().min(1),
@@ -127,6 +129,14 @@ export class NaverHttpClient {
   }
 
   async requestJson<T>(creds: NaverCredentials, opts: NaverRequestOptions<T>): Promise<T> {
+    const res = await this.requestJsonWithMeta(creds, opts);
+    return res.data;
+  }
+
+  async requestJsonWithMeta<T>(
+    creds: NaverCredentials,
+    opts: NaverRequestOptions<T>,
+  ): Promise<{ data: T; status: number }> {
     const accountKey = `${creds.clientId}:${creds.accountId ?? "SELF"}`;
     const queryStr = opts.query?.toString();
     const url = `${this.baseUrl}${opts.path}${queryStr ? `?${queryStr}` : ""}`;
@@ -185,14 +195,20 @@ export class NaverHttpClient {
       const traceHeader = res.headers.get("GNCP-GW-Trace-ID");
 
       if (res.ok) {
-        const raw: unknown = await res.json();
+        let raw: unknown;
+        if (typeof res.text === "function") {
+          const text = await res.text();
+          raw = text.trim().length > 0 ? JSON.parse(text) : {};
+        } else {
+          raw = await res.json();
+        }
         const parsed = opts.schema.safeParse(raw);
         if (!parsed.success) {
           throw new ValidationError(`Naver response failed schema validation on ${opts.path}`, {
             cause: parsed.error,
           });
         }
-        return parsed.data;
+        return { data: parsed.data, status: res.status };
       }
 
       let errorBody: unknown;
@@ -280,7 +296,16 @@ export class NaverPlatformClient implements PlatformClient {
     };
   }
 
-  async sendReply(_creds: ChannelCredentials, _params: SendReplyParams): Promise<SendReplyResult> {
-    throw new ConfigError("Naver sendReply will be implemented in Day 8");
+  async isInquiryAnswered(
+    creds: ChannelCredentials,
+    params: CheckInquiryAnsweredParams,
+  ): Promise<boolean> {
+    const naverCreds = parseNaverCredentials(creds);
+    return checkNaverInquiryAnswered(this.http, naverCreds, params);
+  }
+
+  async sendReply(creds: ChannelCredentials, params: SendReplyParams): Promise<SendReplyResult> {
+    const naverCreds = parseNaverCredentials(creds);
+    return sendNaverReply(this.http, naverCreds, params);
   }
 }

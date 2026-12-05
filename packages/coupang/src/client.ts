@@ -3,6 +3,7 @@ import {
   TimeoutError,
   ValidationError,
   type ChannelCredentials,
+  type CheckInquiryAnsweredParams,
   type ListInquiriesResult,
   type ListOrdersResult,
   type PlatformClient,
@@ -20,6 +21,7 @@ import {
 import { fetchCoupangProductInquiries } from "./inquiries.js";
 import { fetchCoupangOrders } from "./orders.js";
 import { CoupangRateLimiter } from "./rate-limiter.js";
+import { checkCoupangInquiryAnswered, sendCoupangReply } from "./replies.js";
 
 export interface CoupangCredentials {
   vendorId: string;
@@ -114,6 +116,14 @@ export class CoupangHttpClient {
   }
 
   async requestJson<T>(creds: CoupangCredentials, opts: CoupangRequestOptions<T>): Promise<T> {
+    const res = await this.requestJsonWithMeta(creds, opts);
+    return res.data;
+  }
+
+  async requestJsonWithMeta<T>(
+    creds: CoupangCredentials,
+    opts: CoupangRequestOptions<T>,
+  ): Promise<{ data: T; status: number }> {
     const query = opts.query ?? "";
     const url = `${this.baseUrl}${opts.path}${query ? `?${query}` : ""}`;
 
@@ -174,14 +184,20 @@ export class CoupangHttpClient {
       }
 
       if (res.ok) {
-        const raw: unknown = await res.json();
+        let raw: unknown;
+        if (typeof res.text === "function") {
+          const text = await res.text();
+          raw = text.trim().length > 0 ? JSON.parse(text) : {};
+        } else {
+          raw = await res.json();
+        }
         const parsed = opts.schema.safeParse(raw);
         if (!parsed.success) {
           throw new ValidationError(`Coupang response failed schema validation on ${opts.path}`, {
             cause: parsed.error,
           });
         }
-        return parsed.data;
+        return { data: parsed.data, status: res.status };
       }
 
       let errorBody: unknown;
@@ -258,7 +274,16 @@ export class CoupangPlatformClient implements PlatformClient {
     });
   }
 
-  async sendReply(_creds: ChannelCredentials, _params: SendReplyParams): Promise<SendReplyResult> {
-    throw new ConfigError("Coupang sendReply will be implemented in Day 8");
+  async isInquiryAnswered(
+    creds: ChannelCredentials,
+    params: CheckInquiryAnsweredParams,
+  ): Promise<boolean> {
+    const coupangCreds = parseCoupangCredentials(creds);
+    return checkCoupangInquiryAnswered(this.http, coupangCreds, params);
+  }
+
+  async sendReply(creds: ChannelCredentials, params: SendReplyParams): Promise<SendReplyResult> {
+    const coupangCreds = parseCoupangCredentials(creds);
+    return sendCoupangReply(this.http, coupangCreds, params);
   }
 }
