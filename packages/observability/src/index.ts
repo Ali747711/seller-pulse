@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import pino, { type DestinationStream, type Logger } from "pino";
 
+export type { Logger };
+
 const LEVEL_TO_SEVERITY: Record<string, string> = {
   trace: "DEBUG",
   debug: "DEBUG",
