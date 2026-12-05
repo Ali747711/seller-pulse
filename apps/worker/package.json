@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@seller-pulse/core": "workspace:*",
+    "@seller-pulse/coupang": "workspace:*",
     "@seller-pulse/db": "workspace:*",
     "@seller-pulse/naver": "workspace:*",
     "@seller-pulse/observability": "workspace:*"
