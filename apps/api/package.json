@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node -e \"const fs = require('node:fs'); fs.cpSync('src/views', 'dist/views', { recursive: true });\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/main.js"
   },
@@ -13,13 +13,21 @@
     "@nestjs/core": "12.6.3",
     "@nestjs/platform-fastify": "12.6.3",
     "@seller-pulse/core": "workspace:*",
+    "@seller-pulse/coupang": "workspace:*",
+    "@seller-pulse/db": "workspace:*",
+    "@seller-pulse/naver": "workspace:*",
     "@seller-pulse/observability": "workspace:*",
+    "@seller-pulse/secrets": "workspace:*",
+    "eta": "4.6.1",
     "fastify": "5.12.8",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@nestjs/testing": "12.6.3"
+    "@nestjs/testing": "12.6.3",
+    "@testcontainers/postgresql": "12.2.2",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1"
   }
 }

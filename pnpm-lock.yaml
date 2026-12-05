@@ -44,9 +44,24 @@ importers:
       '@seller-pulse/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@seller-pulse/coupang':
+        specifier: workspace:*
+        version: link:../../packages/coupang
+      '@seller-pulse/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@seller-pulse/naver':
+        specifier: workspace:*
+        version: link:../../packages/naver
       '@seller-pulse/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@seller-pulse/secrets':
+        specifier: workspace:*
+        version: link:../../packages/secrets
+      eta:
+        specifier: 4.6.1
+        version: 4.6.1
       fastify:
         specifier: 5.12.8
         version: 5.12.8
@@ -63,6 +78,15 @@ importers:
       '@nestjs/testing':
         specifier: 12.6.3
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))
+      '@testcontainers/postgresql':
+        specifier: 12.2.2
+        version: 12.2.2(bare-buffer@3.7.4)
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
 
   apps/worker:
     dependencies:
@@ -1024,6 +1048,10 @@ packages:
   esutils@2.0.3:
     resolution: {integrity: sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==}
     engines: {node: '>=0.10.0'}
+
+  eta@4.6.1:
+    resolution: {integrity: sha512-odwOCWIEfyStcDCfVBp54924ZnaqXxUUHR9HV8Mt+Kir9pA+EfJ6V8alZRZlLjthQ5jz+Ibm8kscnMYp9qXpMA==}
+    engines: {node: '>=20'}
 
   event-target-shim@5.0.1:
     resolution: {integrity: sha512-i/2XbnSz/uxRCU6+NdVJgKWDTM427+MqYbkQzD321DuCQJUqOuJKIA0IM2+W2xtYHdKOmZ4dR6fExsd4SXL+WQ==}
@@ -2869,6 +2897,8 @@ snapshots:
       '@types/estree': 1.0.11
 
   esutils@2.0.3: {}
+
+  eta@4.6.1: {}
 
   event-target-shim@5.0.1: {}
 

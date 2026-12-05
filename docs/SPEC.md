@@ -805,6 +805,7 @@ Do not create a separate staging project in the first 90 days. It would duplicat
 ## 11. Repository and build order
 
 Repo layout, stack and day plan are in `docs/BUILD-PLAN.md`. Setup commands are in `docs/SETUP.md`.
+Seller-facing Korean UI copy uses polite 합쇼체 (`-습니다/-입니다`) `[DECISION]` across [ko.ts](file:///Users/mac/Desktop/n8n/seller-pulse/apps/api/src/i18n/ko.ts) and Eta templates.
 
 ## 12. Open items (all `[UNVERIFIED]`)
 
