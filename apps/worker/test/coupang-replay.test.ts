@@ -13,7 +13,7 @@ import {
 } from "@seller-pulse/db";
 import { createLogger } from "@seller-pulse/observability";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import type { Pool } from "pg";
+import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 function loadCoupangFixture(name: string): unknown {
@@ -25,12 +25,23 @@ function loadCoupangFixture(name: string): unknown {
 describe("Coupang fixture replay idempotency", () => {
   let container: StartedPostgreSqlContainer | undefined;
   let appPool: Pool;
+  let rootAdminUrl: string | undefined;
+  let tempDbName: string | undefined;
   const tenantId = randomUUID();
   const channelId = randomUUID();
 
   beforeAll(async () => {
     let adminUrl = process.env["DATABASE_URL"];
-    if (!adminUrl) {
+    if (adminUrl) {
+      rootAdminUrl = adminUrl;
+      tempDbName = `sp_test_cp_${randomUUID().replace(/-/g, "").slice(0, 8)}`;
+      const rootPool = new Pool({ connectionString: rootAdminUrl });
+      await rootPool.query(`CREATE DATABASE ${tempDbName}`);
+      await rootPool.end();
+      const u = new URL(rootAdminUrl);
+      u.pathname = `/${tempDbName}`;
+      adminUrl = u.toString();
+    } else {
       container = await new PostgreSqlContainer("postgres:16")
         .withDatabase("sellerpulse")
         .withUsername("postgres")
@@ -64,6 +75,11 @@ describe("Coupang fixture replay idempotency", () => {
 
   afterAll(async () => {
     await appPool?.end();
+    if (rootAdminUrl && tempDbName) {
+      const rootPool = new Pool({ connectionString: rootAdminUrl });
+      await rootPool.query(`DROP DATABASE IF EXISTS ${tempDbName} WITH (FORCE)`);
+      await rootPool.end();
+    }
     await container?.stop();
   });
 
