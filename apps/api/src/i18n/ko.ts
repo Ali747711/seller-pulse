@@ -65,4 +65,50 @@ export const ko = {
     rateLimitedTitle: "요청이 너무 많습니다",
     rateLimitedBody: "잠시 후 다시 시도해 주시기 바랍니다.",
   },
+  onboarding: {
+    pageTitle: "판매자 초기 연동",
+    stepConsentsTitle: "1. 약관 및 위탁·국외처리 동의 [검토 예정 초안 · SPEC U10]",
+    stepConsentsHint:
+      "AI 답변 초안 생성을 위해 일본 리전(asia-northeast1)에서 개인정보 마스킹 후 처리되며, 법률 검토 전 임시 안내문입니다.",
+    consentTerms: "서비스 이용약관에 동의합니다 (필수)",
+    consentDpa: "개인정보 처리위탁 계약(PIPA 제26조)에 동의합니다 (필수)",
+    consentOverseas:
+      "AI 답변 초안 생성을 위한 일본 리전(Google Cloud asia-northeast1) 국외 처리 안내를 확인했습니다 (필수)",
+    consentKakao: "승인 알림 및 아침 요약 알림톡/메일 수신에 동의합니다 (필수)",
+    btnSaveConsents: "4개 항목 모두 동의 및 저장",
+    consentsSavedMsg: "동의 내역이 저장되었습니다. 이제 마켓플레이스 API를 연결해 주시기 바랍니다.",
+    consentsMissingErr: "4개 필수 동의 항목을 모두 선택해 주시기 바랍니다.",
+    stepIpTitle: "2. 고정 아웃바운드 IP 허용 등록",
+    stepIpDesc:
+      "네이버 커머스 API 센터(API호출 IP) 및 쿠팡 WING OPEN API 허용 IP에 아래 고정 IP를 먼저 등록해 주시기 바랍니다.",
+    stepMarketplaceTitle: "3. 마켓플레이스 API 연결",
+    connectedAccountsTitle: "연결된 스토어 계정",
+    naverFormTitle: "네이버 스마트스토어 (내 스토어 애플리케이션)",
+    naverClientIdLabel: "애플리케이션 ID (client_id)",
+    naverClientSecretLabel: "애플리케이션 시크릿 (client_secret)",
+    btnConnectNaver: "네이버 연동 확인 및 저장",
+    coupangFormTitle: "쿠팡 WING Open API",
+    coupangVendorIdLabel: "판매자 ID (vendorId, 예: A00012345)",
+    coupangAccessKeyLabel: "Access Key",
+    coupangSecretKeyLabel: "Secret Key",
+    coupangReplyByLabel: "답변자 WING 로그인 ID (replyBy)",
+    btnConnectCoupang: "쿠팡 연동 확인 및 저장",
+    connectNaverOk: "네이버 스마트스토어 API 연동이 완료되었습니다.",
+    connectCoupangOk:
+      "쿠팡 WING API 연동이 완료되었습니다 (키 유효기간 180일이 자동 등록되었습니다).",
+    ipNotAllowedPrefix:
+      "고정 IP가 허용 목록에 등록되지 않았습니다. 아래 IP를 API 허용 IP에 추가한 뒤 다시 시도해 주시기 바랍니다:",
+    authFailedErr:
+      "API 인증 정보가 올바르지 않거나 권한이 없습니다. 입력 값을 다시 확인해 주시기 바랍니다.",
+    rateLimitedErr: "마켓플레이스 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주시기 바랍니다.",
+    invalidInputErr: "입력 형식을 확인해 주시기 바랍니다.",
+    stepNotifyTitle: "4. 알림 수신 번호 및 알림톡 수신 설정",
+    phoneLabel: "담당자 휴대폰 번호 (예: 010-1234-5678)",
+    kakaoOptInLabel: "카카오톡 알림톡으로 승인 링크와 아침 요약을 수신합니다",
+    btnSaveNotify: "알림 설정 저장",
+    notifySavedMsg: "알림 수신 설정이 저장되었습니다. 온보딩이 완료되었습니다.",
+    expiredBody:
+      "온보딩 링크 유효기간(24시간)이 만료되었습니다. 운영자에게 새 링크를 요청해 주시기 바랍니다.",
+    notFoundBody: "유효하지 않은 온보딩 링크입니다.",
+  },
 } as const;
