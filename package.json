@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:live": "echo 'Live marketplace tests require owner credentials (not implemented until Day 3)' && exit 1",
-    "eval:ko": "echo 'Korean reply eval harness will be added on Day 7' && exit 1",
+    "eval:ko": "node packages/llm/dist/eval-cli.js",
     "db:migrate": "node apps/worker/dist/migrate.js"
   },
   "devDependencies": {
