@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import type { Pool } from "pg";
+import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createDbPool,
@@ -34,6 +34,8 @@ describe("multi-tenant RLS isolation and role checks", () => {
   let container: StartedPostgreSqlContainer | undefined;
   let adminPool: Pool;
   let appPool: Pool;
+  let rootAdminUrl: string | undefined;
+  let tempDbName: string | undefined;
 
   const tenantA = randomUUID();
   const tenantB = randomUUID();
@@ -50,7 +52,16 @@ describe("multi-tenant RLS isolation and role checks", () => {
   beforeAll(async () => {
     let adminUrl = process.env["DATABASE_URL"];
 
-    if (!adminUrl) {
+    if (adminUrl) {
+      rootAdminUrl = adminUrl;
+      tempDbName = `sp_test_iso_${randomUUID().replace(/-/g, "").slice(0, 8)}`;
+      const rootPool = new Pool({ connectionString: rootAdminUrl });
+      await rootPool.query(`CREATE DATABASE ${tempDbName}`);
+      await rootPool.end();
+      const u = new URL(rootAdminUrl);
+      u.pathname = `/${tempDbName}`;
+      adminUrl = u.toString();
+    } else {
       container = await new PostgreSqlContainer("postgres:16")
         .withDatabase("sellerpulse")
         .withUsername("postgres")
@@ -143,6 +154,11 @@ describe("multi-tenant RLS isolation and role checks", () => {
   afterAll(async () => {
     await appPool?.end();
     await adminPool?.end();
+    if (rootAdminUrl && tempDbName) {
+      const rootPool = new Pool({ connectionString: rootAdminUrl });
+      await rootPool.query(`DROP DATABASE IF EXISTS ${tempDbName} WITH (FORCE)`);
+      await rootPool.end();
+    }
     await container?.stop();
   });
 
