@@ -1,0 +1,21 @@
+# Day-1 results (Asia/Seoul)
+- Date: 2026-12-06
+- Project id / number: `seller-516816` / `1076362592610`
+- Budget: `seller-pulse-alerts-100usd` (`145000KRW`, currency `KRW`)
+- EGRESS_IP: `34.64.248.250`
+- Cloud SQL private IP: `10.160.208.3` (`sp-pg`, Postgres 16 Enterprise, `db-g1-small`, `ipv4Enabled: false`)
+- sp-api URL: `https://sp-api-1076362592610.asia-northeast3.run.app` (also `https://sp-api-mfjfwcuk7q-du.a.run.app`)
+- Health check note: Google Frontend on `*.run.app` reserves `/healthz` and returns a Google 404, so `sp-api` exposes `/health` (and `/healthz` locally). `GET /health` returned HTTP `200` (`{"ok":true,"service":"sp-api"}`).
+- Step 11d egress check: PASS (`EGRESS=34.64.248.250`)
+- Step 11e `sp-migrate` execution: PASS (`sp-migrate-lkv6s`)
+- Step 13 Scheduler check: PASS (`sp-sync-hourly` triggered `sp-sync-hmhhb`, `1 / 1` complete; all 3 scheduler jobs paused until Day 6)
+- Step 15a notification channel: `projects/seller-516816/notificationChannels/10650380417309001423` (operator email)
+- Step 12 call 1 (`asia-northeast1` `gemini-3.8-flash`): PENDING (deferred until owner confirms whether to test Vertex AI given post-2026-11-16 card-billing rule)
+- Step 12 call 2 (`asia-northeast3` `gemini-3.8-flash`): PENDING (`SPEC U2`)
+- Step 12 call 3 (`asia-northeast1` `gemini-3.5-flash`): PENDING
+- U1 (trial can call Vertex): `[UNVERIFIED]` (pending Step 12)
+- U8 (Cloud SQL Seoul SSD price): `[UNVERIFIED]` (pending Pricing Calculator check)
+- U11 (GitHub Actions free minutes): `[UNVERIFIED]` (pending repo plan check)
+- Spend caps created (A, B): PENDING (console-only Step 6)
+- Cloud Build GitHub trigger (Step 14): PENDING (requires browser GitHub OAuth connection)
+- Extra IAM roles needed for sp-deployer: none yet (pending Step 14 trigger)
