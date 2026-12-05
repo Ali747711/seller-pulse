@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= it.serviceName %> - <%= it.labels.pageTitle %></title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --pri:#1d4ed8; --ok-bg:#f0fdf4; --ok:#166534; --err-bg:#fef2f2; --err:#b91c1c; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; line-height:1.5; }
+    .wrap { max-width:680px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+    h1 { font-size:20px; margin:0 0 6px; }
+    h2 { font-size:16px; margin:0 0 8px; }
+    h3 { font-size:14px; margin:12px 0 6px; color:var(--muted); }
+    .meta { font-size:13px; color:var(--muted); margin-bottom:8px; }
+    .ipbox { font-family:ui-monospace,monospace; font-size:16px; font-weight:700; background:#f3f4f6; padding:10px 12px; border-radius:8px; display:inline-block; }
+    .banner-ok { background:var(--ok-bg); border:1px solid #bbf7d0; color:var(--ok); border-radius:10px; padding:12px; margin-bottom:12px; font-size:14px; }
+    .banner-err { background:var(--err-bg); border:1px solid #fecaca; color:var(--err); border-radius:10px; padding:12px; margin-bottom:12px; font-size:14px; }
+    label { display:block; font-size:13px; font-weight:600; margin-top:8px; margin-bottom:4px; }
+    label.chk { display:flex; align-items:flex-start; gap:8px; font-weight:400; font-size:14px; margin:8px 0; }
+    input[type=text], input[type=password] { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; }
+    button { margin-top:12px; width:100%; padding:11px 14px; border:0; border-radius:8px; background:var(--pri); color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+    ul { margin:6px 0 0; padding-left:18px; font-size:13px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="card">
+      <h1><%= it.tenantName %> · <%= it.labels.pageTitle %></h1>
+      <div class="meta"><%= it.ownerEmail || '' %></div>
+    </div>
+
+    <% if (it.flashSuccess) { %>
+    <div class="banner-ok" role="status"><%= it.flashSuccess %></div>
+    <% } %>
+    <% if (it.flashError) { %>
+    <div class="banner-err" role="alert"><%= it.flashError %></div>
+    <% } %>
+
+    <section class="card">
+      <h2><%= it.labels.stepConsentsTitle %></h2>
+      <div class="meta"><%= it.labels.stepConsentsHint %></div>
+      <form method="post" action="/onboard/<%= it.token %>/consents">
+        <label class="chk">
+          <input type="checkbox" name="terms" value="1" <%= it.acceptedSet.has("terms") ? "checked" : "" %> />
+          <span><%= it.labels.consentTerms %></span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" name="dpa" value="1" <%= it.acceptedSet.has("dpa") ? "checked" : "" %> />
+          <span><%= it.labels.consentDpa %></span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" name="overseas_processing" value="1" <%= it.acceptedSet.has("overseas_processing") ? "checked" : "" %> />
+          <span><%= it.labels.consentOverseas %></span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" name="kakao_notice" value="1" <%= it.acceptedSet.has("kakao_notice") ? "checked" : "" %> />
+          <span><%= it.labels.consentKakao %></span>
+        </label>
+        <button type="submit"><%= it.labels.btnSaveConsents %></button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2><%= it.labels.stepIpTitle %></h2>
+      <div class="meta"><%= it.labels.stepIpDesc %></div>
+      <div class="ipbox"><%= it.egressIp %></div>
+    </section>
+
+    <section class="card">
+      <h2><%= it.labels.stepMarketplaceTitle %></h2>
+      <% if (it.connectedAccounts.length > 0) { %>
+      <div class="meta"><strong><%= it.labels.connectedAccountsTitle %></strong>
+        <ul>
+          <% it.connectedAccounts.forEach(function(acc) { %>
+            <li><%= acc.platform %> (<%= acc.externalSellerId %>) · <%= acc.status %></li>
+          <% }); %>
+        </ul>
+      </div>
+      <% } %>
+
+      <h3><%= it.labels.naverFormTitle %></h3>
+      <form method="post" action="/onboard/<%= it.token %>/connect">
+        <input type="hidden" name="platform" value="naver" />
+        <label><%= it.labels.naverClientIdLabel %></label>
+        <input type="text" name="clientId" required />
+        <label><%= it.labels.naverClientSecretLabel %></label>
+        <input type="password" name="clientSecret" required />
+        <button type="submit"><%= it.labels.btnConnectNaver %></button>
+      </form>
+
+      <h3><%= it.labels.coupangFormTitle %></h3>
+      <form method="post" action="/onboard/<%= it.token %>/connect">
+        <input type="hidden" name="platform" value="coupang" />
+        <label><%= it.labels.coupangVendorIdLabel %></label>
+        <input type="text" name="vendorId" required />
+        <label><%= it.labels.coupangAccessKeyLabel %></label>
+        <input type="text" name="accessKey" required />
+        <label><%= it.labels.coupangSecretKeyLabel %></label>
+        <input type="password" name="secretKey" required />
+        <label><%= it.labels.coupangReplyByLabel %></label>
+        <input type="text" name="replyBy" required />
+        <button type="submit"><%= it.labels.btnConnectCoupang %></button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2><%= it.labels.stepNotifyTitle %></h2>
+      <form method="post" action="/onboard/<%= it.token %>/notify">
+        <label><%= it.labels.phoneLabel %></label>
+        <input type="text" name="phone" value="<%= it.phoneE164 || '' %>" required />
+        <label class="chk">
+          <input type="checkbox" name="kakaoOptIn" value="1" <%= it.kakaoOptInAt ? "checked" : "" %> />
+          <span><%= it.labels.kakaoOptInLabel %></span>
+        </label>
+        <button type="submit"><%= it.labels.btnSaveNotify %></button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

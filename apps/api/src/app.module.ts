@@ -7,12 +7,15 @@ import { GcpSecretManagerStore, InMemorySecretStore } from "@seller-pulse/secret
 import { ApprovalController, APPROVAL_RATE_LIMITER } from "./approval.controller.js";
 import { APPROVAL_DEPS, ApprovalService, type ApprovalServiceDeps } from "./approval.service.js";
 import { HealthController } from "./health.controller.js";
+import { OnboardingController } from "./onboarding.controller.js";
+import { OnboardingService } from "./onboarding.service.js";
 import { PerIpRateLimiter } from "./rate-limiter.js";
 
 @Module({
-  controllers: [HealthController, ApprovalController],
+  controllers: [HealthController, ApprovalController, OnboardingController],
   providers: [
     ApprovalService,
+    OnboardingService,
     {
       provide: APPROVAL_RATE_LIMITER,
       useFactory: () => new PerIpRateLimiter({ maxRequests: 60, windowMs: 60_000 }),

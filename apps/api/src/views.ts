@@ -8,6 +8,9 @@ const eta = new Eta({
   autoEscape: true,
 });
 
-export function renderTemplate(name: "approval" | "approval-result", data: object): string {
+export function renderTemplate(
+  name: "approval" | "approval-result" | "onboard",
+  data: object,
+): string {
   return eta.render(`./${name}.eta`, data);
 }
