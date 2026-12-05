@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+.pnpm-store
+*.tsbuildinfo
+pnpm-lock.yaml
+AGENTS.md
+docs/SPEC.md
+docs/INTEGRATIONS.md
+docs/COSTS.md
+docs/BUILD-PLAN.md
+docs/SETUP.md
+docs/runbooks/day1-results.md
