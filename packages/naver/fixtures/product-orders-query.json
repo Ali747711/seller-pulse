@@ -1,0 +1,51 @@
+{
+  "timestamp": "2026-12-05T15:00:02.000+09:00",
+  "traceId": "fixture-trace-3",
+  "data": [
+    {
+      "order": {
+        "orderId": "2026120500010001",
+        "orderDate": "2026-12-05T14:10:00.000+09:00",
+        "paymentDate": "2026-12-05T14:15:00.000+09:00",
+        "ordererName": "TEST_ORDERER_NAME_DROP",
+        "ordererTel": "TEST_ORDERER_TEL_DROP",
+        "ordererId": "TEST_ORDERER_ID_DROP"
+      },
+      "productOrder": {
+        "productOrderId": "2026120500020001",
+        "productOrderStatus": "PAYED",
+        "productName": "코튼 볼캡 블랙",
+        "quantity": 1,
+        "totalPaymentAmount": 29000,
+        "lastChangedDate": "2026-12-05T14:15:00.000+09:00",
+        "shippingAddress": {
+          "name": "TEST_RECEIVER_DROP",
+          "tel1": "TEST_TEL1_DROP",
+          "baseAddress": "TEST_BASE_ADDR_DROP",
+          "detailedAddress": "TEST_DETAIL_ADDR_DROP",
+          "zipCode": "00000"
+        }
+      }
+    },
+    {
+      "order": {
+        "orderId": "2026120500010002",
+        "orderDate": "2026-12-05T13:00:00.000+09:00",
+        "paymentDate": "2026-12-05T13:02:00.000+09:00",
+        "ordererName": "TEST_ORDERER_TWO_DROP"
+      },
+      "productOrder": {
+        "productOrderId": "2026120500020002",
+        "productOrderStatus": "DELIVERING",
+        "productName": "린넨 셔츠 아이보리",
+        "quantity": 2,
+        "totalPaymentAmount": 58000,
+        "lastChangedDate": "2026-12-05T14:45:00.000+09:00"
+      },
+      "delivery": {
+        "deliveryCompany": "CJ대한통운",
+        "trackingNumber": "680012345678"
+      }
+    }
+  ]
+}

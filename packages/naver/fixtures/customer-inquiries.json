@@ -1,0 +1,24 @@
+{
+  "totalPages": 1,
+  "totalElements": 1,
+  "first": true,
+  "last": true,
+  "numberOfElements": 1,
+  "size": 200,
+  "content": [
+    {
+      "inquiryNo": 9001001,
+      "category": "배송",
+      "title": "출고 일정 문의",
+      "inquiryContent": "오늘 주문했는데 언제 출고되나요?",
+      "inquiryRegistrationDateTime": "2026-12-05T14:20:00.000+09:00",
+      "answered": false,
+      "orderId": "2026120500010001",
+      "productNo": "100200300",
+      "productOrderIdList": "2026120500020001",
+      "productName": "코튼 볼캡 블랙",
+      "customerId": "TEST_CUSTOMER_ID_DROP",
+      "customerName": "TEST_CUSTOMER_NAME_DROP"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-12-05T15:00:00.000+09:00",
+  "traceId": "fixture-trace-1",
+  "data": {
+    "count": 1,
+    "more": {
+      "moreFrom": "2026-12-05T14:30:00.000+09:00",
+      "moreSequence": "202612050001"
+    },
+    "lastChangeStatuses": [
+      {
+        "orderId": "2026120500010001",
+        "productOrderId": "2026120500020001",
+        "lastChangedDate": "2026-12-05T14:15:00.000+09:00",
+        "lastChangedType": "PAYED",
+        "productOrderStatus": "PAYED"
+      }
+    ]
+  }
+}
