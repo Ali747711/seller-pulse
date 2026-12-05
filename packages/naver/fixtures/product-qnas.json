@@ -1,0 +1,19 @@
+{
+  "page": 1,
+  "size": 100,
+  "totalElements": 1,
+  "totalPages": 1,
+  "first": true,
+  "last": true,
+  "contents": [
+    {
+      "questionId": 8001001,
+      "question": "모자 둘레 조절 가능한가요?",
+      "answered": false,
+      "productId": 100200300,
+      "productName": "코튼 볼캡 블랙",
+      "maskedWriterId": "TEST_MASKED_WRITER_DROP",
+      "createDate": "2026-12-05T14:30:00.000+09:00"
+    }
+  ]
+}

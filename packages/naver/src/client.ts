@@ -20,6 +20,9 @@ import {
   type NaverCredentials,
 } from "./auth.js";
 import { extractNaverErrorInfo, mapNaverError } from "./errors.js";
+import { fetchNaverCustomerInquiries } from "./inquiries.js";
+import { fetchNaverChangedOrders } from "./orders.js";
+import { fetchNaverProductQnas } from "./qna.js";
 import { NaverRateLimiter } from "./rate-limiter.js";
 
 const NaverSecretPayloadSchema = z.object({
@@ -93,6 +96,10 @@ export class NaverHttpClient {
     this.rateLimiter =
       options.rateLimiter ?? new NaverRateLimiter({ nowMs: this.nowMs, sleepMs: this.sleepMs });
     this.logger = options.logger ?? createLogger({ service: "sp-naver" });
+  }
+
+  now(): number {
+    return this.nowMs();
   }
 
   async getAccessToken(creds: NaverCredentials, forceRefresh = false): Promise<string> {
@@ -248,15 +255,29 @@ export class NaverPlatformClient implements PlatformClient {
     await this.http.getAccessToken(naverCreds, true);
   }
 
-  async listChangedOrders(_creds: ChannelCredentials, _since: Date): Promise<ListOrdersResult> {
-    throw new ConfigError("Naver listChangedOrders will be implemented in Day 4");
+  async listChangedOrders(creds: ChannelCredentials, since: Date): Promise<ListOrdersResult> {
+    const naverCreds = parseNaverCredentials(creds);
+    return fetchNaverChangedOrders(this.http, naverCreds, since, {
+      now: new Date(this.http.now()),
+    });
   }
 
   async listUnansweredInquiries(
-    _creds: ChannelCredentials,
-    _since: Date,
+    creds: ChannelCredentials,
+    since: Date,
   ): Promise<ListInquiriesResult> {
-    throw new ConfigError("Naver listUnansweredInquiries will be implemented in Day 4");
+    const naverCreds = parseNaverCredentials(creds);
+    const now = new Date(this.http.now());
+    const [customer, qna] = await Promise.all([
+      fetchNaverCustomerInquiries(this.http, naverCreds, since, { now, answered: false }),
+      fetchNaverProductQnas(this.http, naverCreds, since, { now, answered: false }),
+    ]);
+
+    const nextCursorMs = Math.max(customer.maxAskedAt.getTime(), qna.maxAskedAt.getTime());
+    return {
+      inquiries: [...customer.inquiries, ...qna.inquiries],
+      nextCursor: new Date(nextCursorMs),
+    };
   }
 
   async sendReply(_creds: ChannelCredentials, _params: SendReplyParams): Promise<SendReplyResult> {
