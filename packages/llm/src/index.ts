@@ -1,3 +1,4 @@
+export * from "./digest-summary.js";
 export * from "./eval.js";
 export * from "./pricing.js";
 export * from "./prompt.js";
