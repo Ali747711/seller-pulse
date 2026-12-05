@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@seller-pulse/core": "workspace:*",
+    "@seller-pulse/db": "workspace:*",
     "@seller-pulse/observability": "workspace:*"
   }
 }
