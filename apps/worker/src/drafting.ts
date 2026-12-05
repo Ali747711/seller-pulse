@@ -1,4 +1,6 @@
+import { mintOneTimeToken } from "@seller-pulse/core";
 import {
+  createApprovalTokenRecord,
   getGlobalDailyLlmCost,
   getOrderContextByPlatformOrderId,
   getTenantDailyLlmStats,
@@ -135,7 +137,7 @@ export async function draftNewInquiriesForTenant(params: {
       );
 
       await withTenant(pool, tenantId, async (tx) => {
-        await saveDraftAndAwaitApproval(tx, {
+        const draftId = await saveDraftAndAwaitApproval(tx, {
           tenantId,
           inquiryId: inquiry.id,
           model: result.model,
@@ -144,6 +146,14 @@ export async function draftNewInquiriesForTenant(params: {
           riskFlags: result.riskFlags,
           tokensIn: result.tokensIn,
           tokensOut: result.tokensOut,
+        });
+        const ttlHours = Number(process.env["APPROVAL_TOKEN_TTL_HOURS"] ?? "24");
+        const { tokenHash } = mintOneTimeToken();
+        await createApprovalTokenRecord(tx, {
+          tenantId,
+          draftId,
+          tokenHash,
+          expiresAt: new Date(now.getTime() + ttlHours * 60 * 60 * 1000),
         });
         await recordLlmUsage(tx, {
           tenantId,

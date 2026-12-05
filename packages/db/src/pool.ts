@@ -3,6 +3,8 @@ import { Pool, type PoolClient } from "pg";
 import { z } from "zod";
 import { resolveDatabaseConfig, type DatabaseConnectionConfig } from "./config.js";
 
+export type DbPool = Pool;
+
 const UuidSchema = z.string().uuid();
 
 export interface ActiveTenant {
