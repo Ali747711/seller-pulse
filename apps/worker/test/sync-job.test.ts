@@ -342,6 +342,7 @@ describe("sp-sync worker fan-out, cursors, error handling, and isolation", () =>
         throw new RateLimitError("429", { httpStatus: 429, platformCode: "GW.RATE_LIMIT" });
       },
       listUnansweredInquiries: async () => ({ inquiries: [], nextCursor: new Date() }),
+      isInquiryAnswered: async () => false,
       sendReply: async () => ({ platformStatus: 200 }),
     };
 
@@ -351,6 +352,7 @@ describe("sp-sync worker fan-out, cursors, error handling, and isolation", () =>
         throw new AuthError("401", { httpStatus: 401 });
       },
       listUnansweredInquiries: async () => ({ inquiries: [], nextCursor: new Date() }),
+      isInquiryAnswered: async () => false,
       sendReply: async () => ({ platformStatus: 200 }),
     };
 

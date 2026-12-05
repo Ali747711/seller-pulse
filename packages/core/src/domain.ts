@@ -95,6 +95,12 @@ export interface ListInquiriesResult {
   nextCursor: Date;
 }
 
+export interface CheckInquiryAnsweredParams {
+  kind: InquiryKind;
+  platformInquiryId: string;
+  askedAt: Date;
+}
+
 export interface SendReplyParams {
   kind: InquiryKind;
   platformInquiryId: string;
@@ -114,5 +120,9 @@ export interface PlatformClient {
   validateCredentials(creds: ChannelCredentials): Promise<void>;
   listChangedOrders(creds: ChannelCredentials, since: Date): Promise<ListOrdersResult>;
   listUnansweredInquiries(creds: ChannelCredentials, since: Date): Promise<ListInquiriesResult>;
+  isInquiryAnswered(
+    creds: ChannelCredentials,
+    params: CheckInquiryAnsweredParams,
+  ): Promise<boolean>;
   sendReply(creds: ChannelCredentials, params: SendReplyParams): Promise<SendReplyResult>;
 }
