@@ -199,7 +199,7 @@ export async function getApprovalPageContext(
     tenantName: row.tenant_name,
     draftId: row.draft_id,
     draftVersion: row.draft_version,
-    draftText: row.draft_text,
+    draftText: row.draft_text ?? "",
     riskFlags: row.risk_flags ?? [],
     expiresAt: row.expires_at,
     decision: row.decision,
@@ -210,7 +210,7 @@ export async function getApprovalPageContext(
     platformInquiryId: row.platform_inquiry_id,
     platformOrderId: row.platform_order_id,
     inquiryProductName: row.inquiry_product_name,
-    bodyText: row.body_text,
+    bodyText: row.body_text ?? "",
     askedAt: row.asked_at,
     inquiryState: row.inquiry_state,
     channelAccountId: row.channel_account_id,
@@ -340,7 +340,7 @@ export async function lockAndBeginApproveSend(
     return { status: "invalid_length", platform: "coupang" };
   }
 
-  const isEdited = finalText !== row.draft_text.trim();
+  const isEdited = finalText !== (row.draft_text ?? "").trim();
   const riskFlags = row.risk_flags ?? [];
 
   if (riskFlags.length > 0 && !isEdited) {

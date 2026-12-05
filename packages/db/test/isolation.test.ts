@@ -148,6 +148,11 @@ describe("multi-tenant RLS isolation and role checks", () => {
          VALUES ($1, $2, $3, 1, 'gemini-3.8-flash', 'v1', '미개봉 시 교환 가능합니다.')`,
         [draftB, tenantB, inquiryB],
       );
+      await tx.query(
+        `INSERT INTO onboarding_tokens (tenant_id, user_id, token_hash, expires_at)
+         VALUES ($1, $2, decode('0123456789abcdef', 'hex'), now() + interval '1 day')`,
+        [tenantB, userB],
+      );
     });
   }, 60_000);
 
@@ -173,6 +178,12 @@ describe("multi-tenant RLS isolation and role checks", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.id).toBe(inquiryA);
     expect(rows[0]?.tenant_id).toBe(tenantA);
+
+    const onboardRowsA = await withTenant(appPool, tenantA, async (tx) => {
+      const r = await tx.query("SELECT id FROM onboarding_tokens");
+      return r.rows;
+    });
+    expect(onboardRowsA).toHaveLength(0);
   });
 
   it("2. Transaction with no app.tenant_id set reads zero rows from every business table", async () => {
