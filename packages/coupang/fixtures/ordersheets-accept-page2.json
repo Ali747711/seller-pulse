@@ -1,0 +1,28 @@
+{
+  "code": 200,
+  "message": "OK",
+  "nextToken": "",
+  "data": [
+    {
+      "shipmentBoxId": 190001002,
+      "orderId": 310001002,
+      "orderedAt": "2026-12-04T09:00:00+09:00",
+      "paidAt": "2026-12-04T09:01:00+09:00",
+      "status": "DELIVERING",
+      "deliveryCompanyName": "로젠택배",
+      "invoiceNumber": "99001234567",
+      "receiver": {
+        "name": "TEST_CP_RECEIVER_2_DROP",
+        "addr1": "TEST_CP_ADDR_2_DROP"
+      },
+      "orderItems": [
+        {
+          "vendorItemId": 77001002,
+          "vendorItemName": "실리콘 빨대 세트",
+          "shippingCount": 2,
+          "salesPrice": 12000
+        }
+      ]
+    }
+  ]
+}

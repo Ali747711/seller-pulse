@@ -1,0 +1,37 @@
+{
+  "code": 200,
+  "message": "OK",
+  "nextToken": "cp-page-2",
+  "data": [
+    {
+      "shipmentBoxId": 190001001,
+      "orderId": 310001001,
+      "orderedAt": "2026-12-05T10:15:00+09:00",
+      "paidAt": "2026-12-05T10:15:30+09:00",
+      "status": "ACCEPT",
+      "deliveryCompanyName": "",
+      "invoiceNumber": "",
+      "orderer": {
+        "name": "TEST_CP_ORDERER_DROP",
+        "safeNumber": "TEST_CP_SAFE_NUM_DROP",
+        "email": "drop-orderer@example.com"
+      },
+      "receiver": {
+        "name": "TEST_CP_RECEIVER_DROP",
+        "safeNumber": "TEST_CP_RECV_NUM_DROP",
+        "addr1": "TEST_CP_ADDR1_DROP",
+        "addr2": "TEST_CP_ADDR2_DROP",
+        "postCode": "00000"
+      },
+      "deliveryMessage": "TEST_CP_DELIVERY_MSG_DROP",
+      "orderItems": [
+        {
+          "vendorItemId": 77001001,
+          "sellerProductName": "쿠팡 보온 텀블러 500ml",
+          "shippingCount": 1,
+          "orderPrice": 24900
+        }
+      ]
+    }
+  ]
+}
