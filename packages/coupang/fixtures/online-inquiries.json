@@ -1,0 +1,37 @@
+{
+  "code": 200,
+  "message": "OK",
+  "data": {
+    "content": [
+      {
+        "inquiryId": 5001001,
+        "productId": 88001001,
+        "sellerProductId": 99001001,
+        "sellerItemId": 11001001,
+        "vendorItemId": 77001001,
+        "sellerProductName": "쿠팡 보온 텀블러 500ml",
+        "content": "뚜껑 패킹만 따로 구매할 수 있나요?",
+        "inquiryAt": "2026-12-05T11:10:00+09:00",
+        "orderIds": [310001001],
+        "commentDtoList": []
+      },
+      {
+        "inquiryId": 5001002,
+        "productId": 88001002,
+        "sellerProductId": 99001002,
+        "sellerItemId": 11001002,
+        "vendorItemId": 77001002,
+        "content": "식기세척기 사용 가능한가요?",
+        "inquiryAt": "2026-12-05T12:00:00+09:00",
+        "orderIds": [],
+        "commentDtoList": []
+      }
+    ],
+    "pagination": {
+      "currentPage": 1,
+      "totalPages": 1,
+      "totalElements": 2,
+      "countPerPage": 50
+    }
+  }
+}
