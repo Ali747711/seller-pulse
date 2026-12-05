@@ -89,6 +89,12 @@ export async function upsertInquiries(
          product_name         = EXCLUDED.product_name,
          body_text            = EXCLUDED.body_text,
          answered_on_platform = EXCLUDED.answered_on_platform,
+         state                = CASE
+                                  WHEN EXCLUDED.answered_on_platform
+                                   AND inquiries.state IN ('new', 'awaiting_approval')
+                                  THEN 'answered_elsewhere'
+                                  ELSE inquiries.state
+                                END,
          due_at               = EXCLUDED.due_at,
          updated_at           = now()`,
       [
