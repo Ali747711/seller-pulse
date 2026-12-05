@@ -12,7 +12,8 @@
     "@seller-pulse/coupang": "workspace:*",
     "@seller-pulse/db": "workspace:*",
     "@seller-pulse/naver": "workspace:*",
-    "@seller-pulse/observability": "workspace:*"
+    "@seller-pulse/observability": "workspace:*",
+    "@seller-pulse/secrets": "workspace:*"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "12.2.2",
