@@ -15,6 +15,8 @@
   },
   "dependencies": {
     "@seller-pulse/core": "workspace:*",
-    "@seller-pulse/observability": "workspace:*"
+    "@seller-pulse/observability": "workspace:*",
+    "bcryptjs": "3.0.3",
+    "zod": "4.6.7"
   }
 }
