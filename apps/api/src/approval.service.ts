@@ -4,7 +4,9 @@ import {
   AppError,
   ConfigError,
   hashOneTimeToken,
+  type AuthMode,
   type ChannelCredentials,
+  type InquiryKind,
   type Platform,
   type PlatformClient,
 } from "@seller-pulse/core";
@@ -21,6 +23,7 @@ import {
   type ApprovalPageContext,
   type DbPool,
 } from "@seller-pulse/db";
+import type { ReplyDrafter } from "@seller-pulse/llm";
 import { hashTenantId, type Logger } from "@seller-pulse/observability";
 import type { SecretStore } from "@seller-pulse/secrets";
 import { z } from "zod";
@@ -29,13 +32,40 @@ import { renderTemplate } from "./views.js";
 
 export const APPROVAL_DEPS = Symbol("APPROVAL_DEPS");
 
+export interface MagicLinkDispatcher {
+  sendEmail(params: {
+    toEmail: string;
+    subject: string;
+    textBody: string;
+    templateCode: string;
+    tenantHash: string;
+  }): Promise<{ messageId: string }>;
+}
+
 export interface ApprovalServiceDeps {
   pool: DbPool | null;
   secretStore: SecretStore;
   clients: Record<Platform, PlatformClient>;
   logger: Logger;
+  emailDispatcher?: MagicLinkDispatcher | null;
+  drafter?: ReplyDrafter | null;
   ownsPool?: boolean;
   now?: () => Date;
+}
+
+export interface DispatchSendContext {
+  tenantId: string;
+  approvalId: string;
+  inquiryId: string;
+  kind: InquiryKind;
+  platformInquiryId: string;
+  askedAt: Date;
+  platform: Platform;
+  authMode: AuthMode;
+  externalSellerId: string;
+  replyBy: string | null;
+  secretRef: string;
+  replyText: string;
 }
 
 export interface RenderedResponse {
@@ -240,7 +270,14 @@ export class ApprovalService implements OnModuleDestroy {
       });
     }
 
-    const sendCtx = begin.context;
+    return this.dispatchReplyAndRecord(begin.context, { ip: options.ip ?? null });
+  }
+
+  async dispatchReplyAndRecord(
+    sendCtx: DispatchSendContext,
+    options: { ip?: string | null } = {},
+  ): Promise<RenderedResponse> {
+    const pool = this.requirePool();
     const tenantHash = hashTenantId(sendCtx.tenantId);
     const startedAt = Date.now();
 

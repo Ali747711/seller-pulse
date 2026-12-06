@@ -1,32 +1,22 @@
-import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import {
-  AuthError,
-  ConfigError,
-  IpNotAllowedError,
-  RateLimitError,
-  hashOneTimeToken,
-  type ChannelCredentials,
-} from "@seller-pulse/core";
-import { calculateCoupangKeyExpiresAt } from "@seller-pulse/coupang";
+import { ConfigError, hashOneTimeToken } from "@seller-pulse/core";
 import {
   ALL_CONSENT_DOCS,
   getOnboardingContext,
   lookupOnboardingTokenByHash,
   recordOnboardingConsents,
   saveOwnerAlimTalkOptIn,
-  upsertConnectedChannelAccount,
   withTenant,
   type DbPool,
   type OnboardingPageContext,
 } from "@seller-pulse/db";
-import { hashTenantId } from "@seller-pulse/observability";
 import { z } from "zod";
 import {
   APPROVAL_DEPS,
   type ApprovalServiceDeps,
   type RenderedResponse,
 } from "./approval.service.js";
+import { connectValidatedMarketplaceChannel } from "./channel-connect.js";
 import { ko } from "./i18n/ko.js";
 import { renderTemplate } from "./views.js";
 
@@ -38,22 +28,6 @@ const ConsentsFormSchema = z.object({
   overseas_processing: z.unknown(),
   kakao_notice: z.unknown(),
 });
-
-const NaverConnectSchema = z.object({
-  platform: z.literal("naver"),
-  clientId: z.string().trim().min(1),
-  clientSecret: z.string().trim().min(1),
-});
-
-const CoupangConnectSchema = z.object({
-  platform: z.literal("coupang"),
-  vendorId: z.string().trim().min(1),
-  accessKey: z.string().trim().min(1),
-  secretKey: z.string().trim().min(1),
-  replyBy: z.string().trim().min(1),
-});
-
-const ConnectSchema = z.discriminatedUnion("platform", [NaverConnectSchema, CoupangConnectSchema]);
 
 const NotifyFormSchema = z.object({
   phone: z.string().trim().min(9).max(20),
@@ -237,106 +211,34 @@ export class OnboardingService {
 
     const pool = this.requirePool();
     const egressIp = this.egressIp();
-    const parsed = ConnectSchema.safeParse(body);
-
-    if (!parsed.success) {
-      const ctx = await withTenant(pool, resolved.lookup.tenant_id, (tx) =>
-        getOnboardingContext(tx, resolved.lookup.tenant_id),
-      );
-      if (!ctx) {
-        return renderResult(404, "err", ko.onboarding.pageTitle, ko.onboarding.notFoundBody);
-      }
-      return renderOnboarding(400, rawToken, ctx, egressIp, {
-        error: ko.onboarding.invalidInputErr,
-      });
-    }
-
-    const data = parsed.data;
-    const creds: ChannelCredentials =
-      data.platform === "naver"
-        ? {
-            platform: "naver",
-            authMode: "naver_self",
-            externalSellerId: data.clientId,
-            secretPayload: {
-              client_id: data.clientId,
-              client_secret: data.clientSecret,
-            },
-          }
-        : {
-            platform: "coupang",
-            authMode: "coupang_hmac",
-            externalSellerId: data.vendorId,
-            replyBy: data.replyBy,
-            secretPayload: {
-              access_key: data.accessKey,
-              secret_key: data.secretKey,
-            },
-          };
-
-    try {
-      // SPEC section 6.1 rule 1: validation failure NEVER stores the secret.
-      await this.deps.clients[creds.platform].validateCredentials(creds);
-    } catch (err) {
-      this.deps.logger.warn(
-        {
-          tenant_hash: hashTenantId(resolved.lookup.tenant_id),
-          platform: creds.platform,
-          status: "connect_validation_failed",
-          error_name: err instanceof Error ? err.name : "UnknownError",
-        },
-        "onboarding marketplace validation failed",
-      );
-
-      const ctx = await withTenant(pool, resolved.lookup.tenant_id, (tx) =>
-        getOnboardingContext(tx, resolved.lookup.tenant_id),
-      );
-      if (!ctx) {
-        return renderResult(404, "err", ko.onboarding.pageTitle, ko.onboarding.notFoundBody);
-      }
-
-      let errorMessage: string = ko.onboarding.authFailedErr;
-      if (err instanceof IpNotAllowedError) {
-        errorMessage = `${ko.onboarding.ipNotAllowedPrefix} ${egressIp}`;
-      } else if (err instanceof RateLimitError) {
-        errorMessage = ko.onboarding.rateLimitedErr;
-      } else if (!(err instanceof AuthError)) {
-        errorMessage = ko.onboarding.invalidInputErr;
-      }
-      return renderOnboarding(400, rawToken, ctx, egressIp, { error: errorMessage });
-    }
-
-    const accountId = randomUUID();
-    const secretRef = await this.deps.secretStore.writeSecretJson(
-      `sp-ca-${accountId}`,
-      creds.secretPayload,
-    );
-    const keyExpiresAt =
-      creds.platform === "coupang" ? calculateCoupangKeyExpiresAt(this.currentNow()) : null;
-
-    const ctx = await withTenant(pool, resolved.lookup.tenant_id, async (tx) => {
-      await upsertConnectedChannelAccount(tx, {
-        id: accountId,
+    const result = await connectValidatedMarketplaceChannel(
+      {
+        pool,
+        secretStore: this.deps.secretStore,
+        clients: this.deps.clients,
+        logger: this.deps.logger,
+      },
+      {
         tenantId: resolved.lookup.tenant_id,
-        platform: creds.platform,
-        authMode: creds.authMode,
-        externalSellerId: creds.externalSellerId,
-        replyBy: creds.replyBy ?? null,
-        secretRef,
-        keyExpiresAt,
         actorUserId: resolved.lookup.user_id,
+        rawBody: body,
+        egressIp,
+        now: this.currentNow(),
         ip: meta.ip ?? null,
-      });
-      return getOnboardingContext(tx, resolved.lookup.tenant_id);
-    });
+      },
+    );
 
+    const ctx = await withTenant(pool, resolved.lookup.tenant_id, (tx) =>
+      getOnboardingContext(tx, resolved.lookup.tenant_id),
+    );
     if (!ctx) {
       return renderResult(404, "err", ko.onboarding.pageTitle, ko.onboarding.notFoundBody);
     }
-    return renderOnboarding(200, rawToken, ctx, egressIp, {
-      success:
-        creds.platform === "naver" ? ko.onboarding.connectNaverOk : ko.onboarding.connectCoupangOk,
-    });
+
+    if (!result.ok) {
+      return renderOnboarding(400, rawToken, ctx, egressIp, { error: result.errorMessage });
+    }
+    return renderOnboarding(200, rawToken, ctx, egressIp, { success: result.successMessage });
   }
 
   async saveNotifySettings(

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= it.serviceName %> - <%= it.labels.pageTitle %></title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --pri:#1d4ed8; --ok-bg:#f0fdf4; --ok:#166534; --err-bg:#fef2f2; --err:#b91c1c; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; line-height:1.5; }
+    .wrap { max-width:680px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+    h1 { font-size:20px; margin:0; }
+    h2 { font-size:16px; margin:0 0 8px; }
+    h3 { font-size:14px; margin:12px 0 6px; color:var(--muted); }
+    .meta { font-size:13px; color:var(--muted); }
+    .ipbox { font-family:ui-monospace,monospace; font-size:15px; font-weight:700; background:#f3f4f6; padding:8px 12px; border-radius:8px; display:inline-block; margin-top:6px; }
+    .banner-ok { background:var(--ok-bg); border:1px solid #bbf7d0; color:var(--ok); border-radius:10px; padding:12px; margin-bottom:12px; font-size:14px; }
+    .banner-err { background:var(--err-bg); border:1px solid #fecaca; color:var(--err); border-radius:10px; padding:12px; margin-bottom:12px; font-size:14px; }
+    label { display:block; font-size:13px; font-weight:600; margin-top:8px; margin-bottom:4px; }
+    input[type=text], input[type=password] { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; }
+    button, a.back { display:inline-block; padding:10px 14px; border:0; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; }
+    button { margin-top:12px; width:100%; background:var(--pri); color:#fff; }
+    a.back { background:#e5e7eb; color:var(--ink); }
+    ul { margin:6px 0 0; padding-left:18px; font-size:13px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top">
+      <div>
+        <h1><%= it.tenantName %> · <%= it.labels.pageTitle %></h1>
+        <div class="meta"><%= it.labels.subtitle %></div>
+      </div>
+      <a class="back" href="/dashboard"><%= it.labels.navDashboard %></a>
+    </div>
+
+    <% if (it.flashSuccess) { %>
+    <div class="banner-ok" role="status"><%= it.flashSuccess %></div>
+    <% } %>
+    <% if (it.flashError) { %>
+    <div class="banner-err" role="alert"><%= it.flashError %></div>
+    <% } %>
+
+    <section class="card">
+      <h2><%= it.onboardLabels.stepIpTitle %></h2>
+      <div class="meta"><%= it.onboardLabels.stepIpDesc %></div>
+      <div class="ipbox"><%= it.egressIp %></div>
+    </section>
+
+    <section class="card">
+      <h2><%= it.onboardLabels.connectedAccountsTitle %></h2>
+      <% if (it.accounts.length === 0) { %>
+        <div class="meta"><%= it.dashLabels.noAccounts %></div>
+      <% } else { %>
+        <ul>
+          <% it.accounts.forEach(function(acc) { %>
+            <li><%= acc.platformLabel %> (<%= acc.externalSellerId %>) · <%= acc.statusLabel %></li>
+          <% }); %>
+        </ul>
+      <% } %>
+
+      <h3><%= it.onboardLabels.naverFormTitle %></h3>
+      <form method="post" action="/reconnect">
+        <input type="hidden" name="platform" value="naver" />
+        <label><%= it.onboardLabels.naverClientIdLabel %></label>
+        <input type="text" name="clientId" required />
+        <label><%= it.onboardLabels.naverClientSecretLabel %></label>
+        <input type="password" name="clientSecret" required />
+        <button type="submit"><%= it.onboardLabels.btnConnectNaver %></button>
+      </form>
+
+      <h3><%= it.onboardLabels.coupangFormTitle %></h3>
+      <form method="post" action="/reconnect">
+        <input type="hidden" name="platform" value="coupang" />
+        <label><%= it.onboardLabels.coupangVendorIdLabel %></label>
+        <input type="text" name="vendorId" required />
+        <label><%= it.onboardLabels.coupangAccessKeyLabel %></label>
+        <input type="text" name="accessKey" required />
+        <label><%= it.onboardLabels.coupangSecretKeyLabel %></label>
+        <input type="password" name="secretKey" required />
+        <label><%= it.onboardLabels.coupangReplyByLabel %></label>
+        <input type="text" name="replyBy" required />
+        <button type="submit"><%= it.onboardLabels.btnConnectCoupang %></button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
