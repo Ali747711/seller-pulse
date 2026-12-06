@@ -16,6 +16,7 @@ import {
   finishSyncRun,
   insertAuditLog,
   insertSyncRun,
+  isTenantSyncStaleOverHours,
   listActiveChannelAccounts,
   listActiveTenants,
   setChannelAccountStatus,
@@ -305,6 +306,22 @@ export async function runSync(deps?: SyncDependencies): Promise<SyncSummary> {
               now: resolvedDeps.now ? resolvedDeps.now() : undefined,
             });
           }
+          const nowDate = resolvedDeps.now ? resolvedDeps.now() : new Date();
+          const staleSync3h = await withTenant(pool, tenant.id, (tx) =>
+            isTenantSyncStaleOverHours(tx, 3, nowDate),
+          );
+          if (staleSync3h) {
+            logger.warn(
+              {
+                job: "sp-sync",
+                run_id: runId,
+                tenant_hash: tenantHash,
+                status: "stale_sync_3h",
+              },
+              "no successful sync_runs row for tenant in 3 hours",
+            );
+          }
+
           if (anyAccountFailed) {
             tenantsFailed += 1;
           } else {

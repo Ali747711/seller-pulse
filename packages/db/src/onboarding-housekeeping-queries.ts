@@ -1,4 +1,9 @@
-import { constantTimeTokenHashEquals, type AuthMode, type Platform } from "@seller-pulse/core";
+import {
+  constantTimeTokenHashEquals,
+  mintOneTimeToken,
+  type AuthMode,
+  type Platform,
+} from "@seller-pulse/core";
 import type { Pool, PoolClient } from "pg";
 import { insertAuditLog } from "./queries.js";
 
@@ -432,4 +437,92 @@ export async function listAccountsWithThreeConsecutiveSyncFailures(
     channelAccountId: r.channel_account_id,
     platform: r.platform,
   }));
+}
+
+export async function isTenantSyncStaleOverHours(
+  tx: PoolClient,
+  withinHours = 3,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const cutoff = new Date(now.getTime() - withinHours * 60 * 60 * 1000);
+  const res = await tx.query<{ stale: boolean }>(
+    `SELECT EXISTS (
+       SELECT 1
+       FROM channel_accounts ca
+       WHERE ca.status IN ('active', 'auth_failed', 'expired')
+         AND ca.created_at <= $1
+         AND NOT EXISTS (
+           SELECT 1
+           FROM sync_runs sr
+           WHERE sr.channel_account_id = ca.id
+             AND sr.status = 'ok'
+             AND sr.finished_at >= $1
+         )
+     ) AS stale`,
+    [cutoff],
+  );
+  return res.rows[0]?.stale ?? false;
+}
+
+export async function provisionTenantWithOnboardingToken(
+  tx: PoolClient,
+  params: {
+    tenantId: string;
+    displayName: string;
+    ownerEmail: string;
+    status?: "pilot" | "active";
+    ttlHours?: number;
+    operatorId?: string | null;
+    now?: Date;
+  },
+): Promise<{
+  tenantId: string;
+  userId: string;
+  rawToken: string;
+  expiresAt: Date;
+}> {
+  const now = params.now ?? new Date();
+  const ttlHours = params.ttlHours ?? 24;
+  const expiresAt = new Date(now.getTime() + ttlHours * 60 * 60 * 1000);
+
+  await tx.query(
+    `INSERT INTO tenants (id, display_name, status)
+     VALUES ($1, $2, $3)`,
+    [params.tenantId, params.displayName, params.status ?? "pilot"],
+  );
+
+  const userRes = await tx.query<{ id: string }>(
+    `INSERT INTO tenant_users (tenant_id, email, role)
+     VALUES ($1, $2, 'owner')
+     RETURNING id`,
+    [params.tenantId, params.ownerEmail],
+  );
+  const userId = userRes.rows[0]?.id;
+  if (!userId) {
+    throw new Error("Failed to create owner tenant_user row");
+  }
+
+  const minted = mintOneTimeToken();
+  await createOnboardingToken(tx, {
+    tenantId: params.tenantId,
+    userId,
+    tokenHash: minted.tokenHash,
+    expiresAt,
+  });
+
+  await insertAuditLog(tx, {
+    tenantId: params.tenantId,
+    actorType: "operator",
+    actorId: params.operatorId ?? "cli",
+    action: "tenant.create",
+    objectType: "tenant",
+    objectId: params.tenantId,
+  });
+
+  return {
+    tenantId: params.tenantId,
+    userId,
+    rawToken: minted.rawToken,
+    expiresAt,
+  };
 }
