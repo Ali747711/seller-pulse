@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= it.serviceName %> - <%= it.labels.pageTitle %></title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --pri:#1d4ed8; --warn-bg:#fffbeb; --warn:#92400e; --err-bg:#fef2f2; --err:#b91c1c; --ok-bg:#f0fdf4; --ok:#166534; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; line-height:1.5; }
+    .wrap { max-width:760px; margin:0 auto; }
+    .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; }
+    .nav { display:flex; gap:8px; align-items:center; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
+    h1 { font-size:20px; margin:0; }
+    h2 { font-size:16px; margin:0 0 10px; }
+    .meta { font-size:13px; color:var(--muted); }
+    .btn { display:inline-block; padding:8px 12px; border-radius:8px; border:0; font-size:13px; font-weight:600; text-decoration:none; cursor:pointer; }
+    .btn-pri { background:var(--pri); color:#fff; }
+    .btn-sec { background:#e5e7eb; color:var(--ink); }
+    .row { border-top:1px solid var(--line); padding:10px 0; }
+    .row:first-of-type { border-top:0; padding-top:0; }
+    .row-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .badge { padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; background:#eff6ff; color:#1e40af; }
+    .badge-err { background:var(--err-bg); color:var(--err); }
+    .badge-warn { background:var(--warn-bg); color:var(--warn); }
+    .banner-ok { background:var(--ok-bg); border:1px solid #bbf7d0; color:var(--ok); border-radius:10px; padding:12px; margin-bottom:12px; font-size:14px; }
+    .banner-err { background:var(--err-bg); border:1px solid #fecaca; color:var(--err); border-radius:10px; padding:12px; margin-bottom:12px; font-size:14px; }
+    .q { margin:6px 0; font-size:14px; white-space:pre-wrap; }
+    form.inline { display:inline; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top">
+      <div>
+        <h1><%= it.tenantName %></h1>
+        <div class="meta"><%= it.serviceName %> · <%= it.labels.pageTitle %></div>
+      </div>
+      <div class="nav">
+        <a class="btn btn-sec" href="/reconnect"><%= it.labels.navReconnect %></a>
+        <form class="inline" method="post" action="/logout">
+          <button class="btn btn-sec" type="submit"><%= it.logoutLabel %></button>
+        </form>
+      </div>
+    </div>
+
+    <% if (it.flashSuccess) { %>
+    <div class="banner-ok" role="status"><%= it.flashSuccess %></div>
+    <% } %>
+    <% if (it.flashError) { %>
+    <div class="banner-err" role="alert"><%= it.flashError %></div>
+    <% } %>
+
+    <section class="card">
+      <h2><%= it.labels.sectionAccounts %></h2>
+      <% if (it.accounts.length === 0) { %>
+        <div class="meta"><%= it.labels.noAccounts %></div>
+      <% } else { %>
+        <% it.accounts.forEach(function(acc) { %>
+          <div class="row">
+            <div class="row-head">
+              <strong><%= acc.platformLabel %> (<%= acc.externalSellerId %>)</strong>
+              <span class="badge <%= acc.isAlert ? 'badge-err' : '' %>"><%= acc.statusLabel %></span>
+            </div>
+            <% if (acc.expiryText) { %>
+              <div class="meta"><%= acc.expiryText %></div>
+            <% } %>
+          </div>
+        <% }); %>
+      <% } %>
+    </section>
+
+    <section class="card">
+      <h2><%= it.labels.sectionDigest %></h2>
+      <% if (!it.latestDigest) { %>
+        <div class="meta"><%= it.labels.noDigest %></div>
+      <% } else { %>
+        <div class="meta"><%= it.latestDigest.digestDate %></div>
+        <p class="q"><%= it.latestDigest.summaryText || '' %></p>
+      <% } %>
+    </section>
+
+    <section class="card">
+      <h2><%= it.labels.sectionInquiries %></h2>
+      <% if (it.inquiries.length === 0) { %>
+        <div class="meta"><%= it.labels.noInquiries %></div>
+      <% } else { %>
+        <% it.inquiries.forEach(function(inq) { %>
+          <div class="row">
+            <div class="row-head">
+              <strong><%= inq.platformLabel %> · <%= inq.productName %></strong>
+              <span class="badge <%= inq.isFailed ? 'badge-err' : (inq.isPending ? 'badge-warn' : '') %>"><%= inq.stateLabel %></span>
+            </div>
+            <div class="meta"><%= inq.askedAtKst %></div>
+            <p class="q"><%= inq.bodyPreview %></p>
+            <% if (inq.canApprove) { %>
+              <form class="inline" method="post" action="/dashboard/inquiries/<%= inq.id %>/open">
+                <button class="btn btn-pri" type="submit"><%= it.labels.btnReviewApprove %></button>
+              </form>
+            <% } else if (inq.canRetryDraft) { %>
+              <form class="inline" method="post" action="/dashboard/inquiries/<%= inq.id %>/retry-draft">
+                <button class="btn btn-sec" type="submit"><%= it.labels.btnRetryDraft %></button>
+              </form>
+            <% } else if (inq.canRetrySend) { %>
+              <form class="inline" method="post" action="/dashboard/inquiries/<%= inq.id %>/retry-send">
+                <button class="btn btn-pri" type="submit"><%= it.labels.btnRetrySend %></button>
+              </form>
+            <% } %>
+          </div>
+        <% }); %>
+      <% } %>
+    </section>
+
+    <section class="card">
+      <h2><%= it.labels.sectionOrders %></h2>
+      <% if (it.orders.length === 0) { %>
+        <div class="meta"><%= it.labels.noOrders %></div>
+      <% } else { %>
+        <% it.orders.forEach(function(ord) { %>
+          <div class="row">
+            <div class="row-head">
+              <span><strong><%= ord.productName %></strong> (<%= ord.platformOrderId %>)</span>
+              <span class="badge"><%= ord.status %></span>
+            </div>
+            <div class="meta"><%= ord.amountText %> · <%= ord.orderedAtKst %></div>
+          </div>
+        <% }); %>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>

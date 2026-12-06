@@ -9,7 +9,7 @@ const eta = new Eta({
 });
 
 export function renderTemplate(
-  name: "approval" | "approval-result" | "onboard",
+  name: "approval" | "approval-result" | "onboard" | "login" | "dashboard" | "reconnect",
   data: object,
 ): string {
   return eta.render(`./${name}.eta`, data);
