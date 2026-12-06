@@ -1,0 +1,252 @@
+[
+  {
+    "combiner": "OR",
+    "conditions": [
+      {
+        "conditionThreshold": {
+          "aggregations": [
+            {
+              "alignmentPeriod": "300s",
+              "perSeriesAligner": "ALIGN_MEAN"
+            }
+          ],
+          "comparison": "COMPARISON_GT",
+          "duration": "300s",
+          "filter": "resource.type = \"cloudsql_database\" AND resource.labels.database_id = \"seller-516816:sp-pg\" AND metric.type = \"cloudsql.googleapis.com/database/disk/utilization\"",
+          "thresholdValue": 0.8,
+          "trigger": {
+            "count": 1
+          }
+        },
+        "displayName": "sp-pg disk utilization > 0.80",
+        "name": "projects/seller-516816/alertPolicies/11152726281427596109/conditions/11152726281427598104"
+      }
+    ],
+    "creationRecord": {
+      "mutateTime": "2026-12-06T02:07:09.949465837Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "displayName": "Seller Pulse - Cloud SQL disk utilization > 80%",
+    "documentation": {
+      "content": "Alerts when sp-pg disk utilization exceeds 80% (storage auto-increase is off; SETUP.md step 9 & 15a).",
+      "mimeType": "text/markdown"
+    },
+    "enabled": true,
+    "mutationRecord": {
+      "mutateTime": "2026-12-06T02:07:09.949465837Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "name": "projects/seller-516816/alertPolicies/11152726281427596109",
+    "notificationChannels": ["projects/seller-516816/notificationChannels/10650380417309001423"]
+  },
+  {
+    "combiner": "OR",
+    "conditions": [
+      {
+        "conditionThreshold": {
+          "aggregations": [
+            {
+              "alignmentPeriod": "60s",
+              "crossSeriesReducer": "REDUCE_SUM",
+              "perSeriesAligner": "ALIGN_RATE"
+            }
+          ],
+          "comparison": "COMPARISON_GT",
+          "denominatorAggregations": [
+            {
+              "alignmentPeriod": "60s",
+              "crossSeriesReducer": "REDUCE_SUM",
+              "perSeriesAligner": "ALIGN_RATE"
+            }
+          ],
+          "denominatorFilter": "resource.type = \"cloud_run_revision\" AND resource.labels.service_name = \"sp-api\" AND metric.type = \"run.googleapis.com/request_count\"",
+          "duration": "300s",
+          "filter": "resource.type = \"cloud_run_revision\" AND resource.labels.service_name = \"sp-api\" AND metric.type = \"run.googleapis.com/request_count\" AND metric.labels.response_code_class = \"5xx\"",
+          "thresholdValue": 0.05,
+          "trigger": {
+            "count": 1
+          }
+        },
+        "displayName": "sp-api 5xx ratio > 0.05",
+        "name": "projects/seller-516816/alertPolicies/13919787325849210964/conditions/13919787325849214239"
+      }
+    ],
+    "creationRecord": {
+      "mutateTime": "2026-12-06T02:07:01.305299796Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "displayName": "Seller Pulse - sp-api 5xx ratio > 5%",
+    "documentation": {
+      "content": "Alerts when sp-api HTTP 5xx ratio exceeds 5% for 5 minutes (SPEC.md 3.8).",
+      "mimeType": "text/markdown"
+    },
+    "enabled": true,
+    "mutationRecord": {
+      "mutateTime": "2026-12-06T02:07:01.305299796Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "name": "projects/seller-516816/alertPolicies/13919787325849210964",
+    "notificationChannels": ["projects/seller-516816/notificationChannels/10650380417309001423"]
+  },
+  {
+    "combiner": "OR",
+    "conditions": [
+      {
+        "conditionThreshold": {
+          "aggregations": [
+            {
+              "alignmentPeriod": "300s",
+              "crossSeriesReducer": "REDUCE_SUM",
+              "perSeriesAligner": "ALIGN_SUM"
+            }
+          ],
+          "comparison": "COMPARISON_GT",
+          "duration": "0s",
+          "filter": "resource.type = \"cloud_run_job\" AND metric.type = \"logging.googleapis.com/user/sp_sync_job_failed\"",
+          "trigger": {
+            "count": 1
+          }
+        },
+        "displayName": "sp_sync_job_failed > 0",
+        "name": "projects/seller-516816/alertPolicies/13919787325849213442/conditions/13919787325849212621"
+      }
+    ],
+    "creationRecord": {
+      "mutateTime": "2026-12-06T02:06:55.437869853Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "displayName": "Seller Pulse - sp-sync job failed",
+    "documentation": {
+      "content": "Alerts when sp-sync logs an ERROR/CRITICAL event. Check docs/runbooks/incident.md.",
+      "mimeType": "text/markdown"
+    },
+    "enabled": true,
+    "mutationRecord": {
+      "mutateTime": "2026-12-06T02:06:55.437869853Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "name": "projects/seller-516816/alertPolicies/13919787325849213442",
+    "notificationChannels": ["projects/seller-516816/notificationChannels/10650380417309001423"]
+  },
+  {
+    "combiner": "OR",
+    "conditions": [
+      {
+        "conditionThreshold": {
+          "aggregations": [
+            {
+              "alignmentPeriod": "300s",
+              "crossSeriesReducer": "REDUCE_SUM",
+              "perSeriesAligner": "ALIGN_SUM"
+            }
+          ],
+          "comparison": "COMPARISON_GT",
+          "duration": "0s",
+          "filter": "resource.type = \"cloud_run_job\" AND metric.type = \"logging.googleapis.com/user/sp_marketplace_auth_failed\"",
+          "trigger": {
+            "count": 1
+          }
+        },
+        "displayName": "sp_marketplace_auth_failed > 0",
+        "name": "projects/seller-516816/alertPolicies/2873620405764032055/conditions/2873620405764034268"
+      }
+    ],
+    "creationRecord": {
+      "mutateTime": "2026-12-06T02:07:07.137766609Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "displayName": "Seller Pulse - Marketplace 401/403 auth failure",
+    "documentation": {
+      "content": "Alerts when Naver or Coupang returns 401/403 for any tenant (SPEC.md 3.8).",
+      "mimeType": "text/markdown"
+    },
+    "enabled": true,
+    "mutationRecord": {
+      "mutateTime": "2026-12-06T02:07:07.137766609Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "name": "projects/seller-516816/alertPolicies/2873620405764032055",
+    "notificationChannels": ["projects/seller-516816/notificationChannels/10650380417309001423"]
+  },
+  {
+    "combiner": "OR",
+    "conditions": [
+      {
+        "conditionThreshold": {
+          "aggregations": [
+            {
+              "alignmentPeriod": "900s",
+              "crossSeriesReducer": "REDUCE_SUM",
+              "perSeriesAligner": "ALIGN_SUM"
+            }
+          ],
+          "comparison": "COMPARISON_GT",
+          "duration": "0s",
+          "filter": "resource.type = \"cloud_run_job\" AND metric.type = \"logging.googleapis.com/user/sp_stale_sync_3h\"",
+          "trigger": {
+            "count": 1
+          }
+        },
+        "displayName": "sp_stale_sync_3h > 0",
+        "name": "projects/seller-516816/alertPolicies/8271644522902881353/conditions/8271644522902883786"
+      }
+    ],
+    "creationRecord": {
+      "mutateTime": "2026-12-06T02:06:58.496643941Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "displayName": "Seller Pulse - No successful tenant sync in 3h",
+    "documentation": {
+      "content": "Alerts when an active/failing tenant has no status=ok sync_runs row in 3 hours (SETUP.md step 15a).",
+      "mimeType": "text/markdown"
+    },
+    "enabled": true,
+    "mutationRecord": {
+      "mutateTime": "2026-12-06T02:06:58.496643941Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "name": "projects/seller-516816/alertPolicies/8271644522902881353",
+    "notificationChannels": ["projects/seller-516816/notificationChannels/10650380417309001423"]
+  },
+  {
+    "combiner": "OR",
+    "conditions": [
+      {
+        "conditionThreshold": {
+          "aggregations": [
+            {
+              "alignmentPeriod": "3600s",
+              "crossSeriesReducer": "REDUCE_SUM",
+              "perSeriesAligner": "ALIGN_SUM"
+            }
+          ],
+          "comparison": "COMPARISON_GT",
+          "duration": "0s",
+          "filter": "resource.type = \"cloud_run_job\" AND metric.type = \"logging.googleapis.com/user/sp_vertex_draft_failed\"",
+          "thresholdValue": 2.0,
+          "trigger": {
+            "count": 1
+          }
+        },
+        "displayName": "sp_vertex_draft_failed >= 3",
+        "name": "projects/seller-516816/alertPolicies/8271644522902884269/conditions/8271644522902882606"
+      }
+    ],
+    "creationRecord": {
+      "mutateTime": "2026-12-06T02:07:04.119076977Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "displayName": "Seller Pulse - Vertex 3+ draft failures",
+    "documentation": {
+      "content": "Alerts when inquiry drafting fails >= 3 times (after 3 attempts each) within an hour (SPEC.md 3.8).",
+      "mimeType": "text/markdown"
+    },
+    "enabled": true,
+    "mutationRecord": {
+      "mutateTime": "2026-12-06T02:07:04.119076977Z",
+      "mutatedBy": "cyberside26@gmail.com"
+    },
+    "name": "projects/seller-516816/alertPolicies/8271644522902884269",
+    "notificationChannels": ["projects/seller-516816/notificationChannels/10650380417309001423"]
+  }
+]

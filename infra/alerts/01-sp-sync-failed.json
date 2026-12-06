@@ -1,0 +1,31 @@
+{
+  "displayName": "Seller Pulse - sp-sync job failed",
+  "documentation": {
+    "content": "Alerts when sp-sync logs an ERROR/CRITICAL event. Check docs/runbooks/incident.md.",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "enabled": true,
+  "notificationChannels": ["projects/seller-516816/notificationChannels/10650380417309001423"],
+  "conditions": [
+    {
+      "displayName": "sp_sync_job_failed > 0",
+      "conditionThreshold": {
+        "filter": "resource.type = \"cloud_run_job\" AND metric.type = \"logging.googleapis.com/user/sp_sync_job_failed\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "300s",
+            "perSeriesAligner": "ALIGN_SUM",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0,
+        "duration": "0s",
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ]
+}

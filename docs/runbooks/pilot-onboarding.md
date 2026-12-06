@@ -4,8 +4,11 @@ References: `docs/SPEC.md` sections 6.1, 8.8, 8.9; `docs/BUILD-PLAN.md` sprint d
 
 ## 1. Creating a Pilot Tenant & Onboarding Link
 
-1. Insert tenant and owner into `tenants` + `tenant_users`, and mint a 24-hour single-use token into `onboarding_tokens` (storing SHA-256 only).
-2. Send the onboarding URL `https://<sp-api-host>/onboard/<token>` to the seller owner.
+1. Run the operator provisioning CLI (`apps/worker/dist/create-tenant.js` or `scripts/create-pilot-tenant.ts`) inside VPC or via Cloud SQL Auth Proxy to insert `tenants` + `tenant_users`, mint a 24-hour single-use SHA-256 `onboarding_tokens` row, and write `audit_log` (`tenant.create`):
+   ```bash
+   node apps/worker/dist/create-tenant.js --name "<스토어명>" --email "<owner@example.kr>"
+   ```
+2. Send the printed onboarding URL `https://<sp-api-host>/onboard/<token>` to the seller owner.
 3. Verify `EGRESS_IP` (`34.64.248.250` on `seller-516816`) is configured on `sp-api` so Step 2 of `/onboard/<token>` displays the live NAT IP.
 
 ## 2. Seller Walkthrough Verification
@@ -36,3 +39,8 @@ gcloud alpha monitoring policies list --project=seller-516816
 
 - Resolve `SPEC.md` `U4` (Naver My Store credential sharing terms), `U5` (Solapi business registration / template approval), and `U10` (Korean privacy counsel review of DPA/terms/breach periods).
 - Set Day-85 calendar reminder before the GCP $300 free-trial ends (`COSTS.md` section 1).
+
+## 5. Pre-Pilot Drill & Alert Verification Log (2026-12-06)
+
+- **Cloud SQL backup & restore drill (`seller-516816`)**: Automated backup `1796493600000` (`SUCCESSFUL`) verified on `sp-pg`. Cloned `sp-pg` -> `sp-pg-restore-test` (`db-g1-small`, private IP `10.160.208.6`) in 4m21s; verified migrations `0001_init`..`0005_onboarding_and_retention` and `15` forced-RLS tables via `sp-restore-verify-sp459`; deleted `sp-restore-verify` and `sp-pg-restore-test` afterward.
+- **Cloud Monitoring alerts (`infra/alerts/`)**: Created 4 log-based metrics (`sp_sync_job_failed`, `sp_stale_sync_3h`, `sp_vertex_draft_failed`, `sp_marketplace_auth_failed`) and all 6 enabled alert policies targeting channel `projects/seller-516816/notificationChannels/10650380417309001423` (exported in `infra/alerts/exported-policies.json`).
