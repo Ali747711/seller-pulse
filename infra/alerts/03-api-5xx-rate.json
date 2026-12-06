@@ -1,0 +1,39 @@
+{
+  "displayName": "Seller Pulse - sp-api 5xx ratio > 5%",
+  "documentation": {
+    "content": "Alerts when sp-api HTTP 5xx ratio exceeds 5% for 5 minutes (SPEC.md 3.8).",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "enabled": true,
+  "notificationChannels": ["projects/seller-516816/notificationChannels/10650380417309001423"],
+  "conditions": [
+    {
+      "displayName": "sp-api 5xx ratio > 0.05",
+      "conditionThreshold": {
+        "filter": "resource.type = \"cloud_run_revision\" AND resource.labels.service_name = \"sp-api\" AND metric.type = \"run.googleapis.com/request_count\" AND metric.labels.response_code_class = \"5xx\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_RATE",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "denominatorFilter": "resource.type = \"cloud_run_revision\" AND resource.labels.service_name = \"sp-api\" AND metric.type = \"run.googleapis.com/request_count\"",
+        "denominatorAggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_RATE",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0.05,
+        "duration": "300s",
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ]
+}

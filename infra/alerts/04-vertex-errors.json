@@ -1,0 +1,31 @@
+{
+  "displayName": "Seller Pulse - Vertex 3+ draft failures",
+  "documentation": {
+    "content": "Alerts when inquiry drafting fails >= 3 times (after 3 attempts each) within an hour (SPEC.md 3.8).",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "enabled": true,
+  "notificationChannels": ["projects/seller-516816/notificationChannels/10650380417309001423"],
+  "conditions": [
+    {
+      "displayName": "sp_vertex_draft_failed >= 3",
+      "conditionThreshold": {
+        "filter": "resource.type = \"cloud_run_job\" AND metric.type = \"logging.googleapis.com/user/sp_vertex_draft_failed\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "3600s",
+            "perSeriesAligner": "ALIGN_SUM",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 2,
+        "duration": "0s",
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ]
+}
