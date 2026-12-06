@@ -50,6 +50,9 @@ importers:
       '@seller-pulse/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@seller-pulse/llm':
+        specifier: workspace:*
+        version: link:../../packages/llm
       '@seller-pulse/naver':
         specifier: workspace:*
         version: link:../../packages/naver
